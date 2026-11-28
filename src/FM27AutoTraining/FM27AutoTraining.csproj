@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    FM27 · Set Training (BepInEx 6 IL2CPP).
+
+    Applies a rotation of training schedules to the team's free weeks,
+    using only core bindings + events (the UI is not touched).
+
+    The BepInEx 6 and game interop DLLs are taken from the game itself:
+
+      dotnet build src/Fm27AutoTraining -c Release \
+        -p:FmGameDir="C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27" \
+        -p:BepInExPluginsDir="<juego>/BepInEx/plugins"
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Fm27AutoTraining</AssemblyName>
+    <RootNamespace>Fm27AutoTraining</RootNamespace>
+    <Authors>Andrés Chaves Fernández</Authors>
+    <Description>FM27 · applies a rotation of training schedules to the team's free weeks.</Description>
+    <RepositoryType>git</RepositoryType>
+    <FmGameDir Condition="'$(FmGameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27</FmGameDir>
+    <LibDir Condition="'$(LibDir)' == ''">$(FmGameDir)\BepInEx\core\</LibDir>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(FmGameDir)\BepInEx\interop\</InteropDir>
+    <BepInExPluginsDir Condition="'$(BepInExPluginsDir)' == ''">$(FmGameDir)\BepInEx\plugins</BepInExPluginsDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(LibDir)*.dll" Private="false" />
+    <Reference Include="$(InteropDir)*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameLibs" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(LibDir)BepInEx.Unity.IL2CPP.dll')"
+           Text="Missing $(LibDir)BepInEx.Unity.IL2CPP.dll. Pass -p:FmGameDir=&lt;game folder&gt; or -p:LibDir=..." />
+    <Error Condition="!Exists('$(InteropDir)')"
+           Text="Missing $(InteropDir). Run the game once with BepInEx installed." />
+  </Target>
+
+  <!-- If the game is running the DLL is locked: warn and keep going (the build still succeeds). -->
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(BepInExPluginsDir)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPluginsDir)" ContinueOnError="true">
+      <Output TaskParameter="CopiedFiles" ItemName="DeployedFiles" />
+    </Copy>
+    <Message Importance="high" Condition="'@(DeployedFiles)' != ''"
+             Text="Fm27AutoTraining.dll copied to $(BepInExPluginsDir)" />
+    <Warning Condition="'@(DeployedFiles)' == ''"
+             Text="Could not copy Fm27AutoTraining.dll (FM27 running?). Close the game and build again." />
+  </Target>
+
+</Project>

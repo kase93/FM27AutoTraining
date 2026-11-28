@@ -1,0 +1,9 @@
+# build
+bin/
+obj/
+
+# DLLs del juego / BepInEx (no se versionan)
+lib/
+
+# referencias descompiladas (Save My Time, AutoPlay) — locales
+_ref/
