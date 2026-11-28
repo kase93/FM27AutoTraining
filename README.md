@@ -37,6 +37,8 @@ Two safeguards:
 
 ![Training screen with the AutoTraining link](docs/img/screen.png)
 
+![The AutoTraining panel](docs/img/panel.png)
+
 
 ## Build
 
