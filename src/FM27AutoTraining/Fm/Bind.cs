@@ -46,6 +46,28 @@ namespace Fm27AutoTraining.Fm
 
         public static bool Available { get { return Ensure(out _); } }
 
+        /// <summary>
+        /// Drops every bound path and forgets the subsystem. The tree belongs to one career: a reload
+        /// (main menu -> another save, or a new career) replaces its nodes, so cached keys go stale.
+        /// </summary>
+        public static void Invalidate()
+        {
+            var bindings = _bindings;
+            if (bindings != null)
+            {
+                try
+                {
+                    var paths = new System.Collections.Generic.List<string>(Bound.Keys);
+                    foreach (var path in paths) UnbindPath(path);
+                }
+                catch { }
+            }
+
+            Bound.Clear();
+            BoundCallbacks.Clear();
+            _bindings = null;
+        }
+
         private static readonly System.Collections.Generic.Dictionary<string, Bindings.Key> Bound =
             new System.Collections.Generic.Dictionary<string, Bindings.Key>(StringComparer.Ordinal);
         private static readonly System.Collections.Generic.Dictionary<string, Bindings.ValueChangedCallback> BoundCallbacks =

@@ -82,6 +82,8 @@ namespace Fm27AutoTraining.Fm
         private bool _weekReady;
         private bool _teamDumped;
         private DateTime _teamSince = DateTime.MinValue;
+        private DateTime _identitySince = DateTime.MinValue;
+        private bool _identityCleared;
         private DateTime _teamDumpAt = DateTime.MinValue;
 
         public Runner(ManualLogSource log, RunnerConfig config)
@@ -281,9 +283,22 @@ namespace Fm27AutoTraining.Fm
         {
             if (!_model.CaptureIdentity())
             {
+                // No career identity for a couple of seconds means the tree is gone (main menu, another
+                // save): the cached binding keys belong to the previous career and must be dropped.
+                if (_identitySince == DateTime.MinValue) _identitySince = DateTime.UtcNow;
+                else if (!_identityCleared && DateTime.UtcNow > _identitySince.AddSeconds(2))
+                {
+                    _identityCleared = true;
+                    _log.LogInfo("[AutoTraining] identity still missing: dropping the binding cache (career change?)");
+                    Bind.Invalidate();
+                }
+
                 WaitFor("identity", _model.Failure);
                 return;
             }
+
+            _identitySince = DateTime.MinValue;
+            _identityCleared = false;
 
             var gameDate = ReadGameDate();
             _gameDate = gameDate;
