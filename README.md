@@ -37,9 +37,6 @@ Two safeguards:
 
 ![Training screen with the AutoTraining link](docs/img/screen.png)
 
-| The `AutoTraining` link | The panel | Weeks filled by the cycle |
-| --- | --- | --- |
-| ![dock](docs/img/dock.png) | ![panel](docs/img/panel.png) | ![weeks](docs/img/weeks.png) |
 
 ## Build
 
