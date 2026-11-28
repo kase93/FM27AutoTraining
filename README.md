@@ -8,7 +8,7 @@ week. With **ANNUAL REFILL** on it repeats every season, for the main team, the 
 
 ## Install
 
-Requires **BepInEx 6 (IL2CPP, win-x64)** already installed in the game folder.
+Requires **BepInEx 6 (IL2CPP)** already installed in the game folder.
 
 1. Copy `Fm27AutoTraining.dll` into `Football Manager 27\BepInEx\plugins\`.
 2. Start the game.
