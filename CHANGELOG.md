@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.2
+
+- **ANNUAL REFILL** now fires on **1 July** instead of 1 June (the season ends in June/July).
+  Existing `config/fm27.settraining.cfg` files keep their own `Month` value.
+- The refilled year is marked as done only when the run **completes**: a refill cut short (game
+  closed, stopped, a skipped team) retries once and no longer blocks the season for good.
+
 ## v1.0.1
 
 - The `SI.Bindable` cache is dropped when the career changes (main menu, another save), so keys from
