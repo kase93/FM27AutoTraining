@@ -182,7 +182,7 @@ changes.
 ## 5-quater. Annual fill
 
 There is no "end of season" event in the tree: it uses `game.CurrentGameDate` and a 21-day window
-around 1 June (`[Season]`). The cycle anchor is stored in `%TEMP%\fm27settraining\anchor.txt` and
+around 1 July (`[Season]`). The cycle anchor is stored in `%TEMP%\fm27settraining\anchor.txt` and
 reset on every fill, so the season starts at `C1`.
 
 ## 6. Known traps

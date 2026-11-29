@@ -61,7 +61,9 @@ namespace Fm27AutoTraining.Fm
                 log,
                 Runner.GameDateOrNull,
                 season => _runner != null && _runner.Start(season),
-                Path.Combine(Path.GetTempPath(), "fm27settraining", "rollover.txt"))
+                Path.Combine(Path.GetTempPath(), "fm27settraining", "rollover.txt"),
+                () => _runner != null && _runner.IsRunning,
+                () => _runner == null ? "-" : _runner.LastOutcome)
             {
                 Enabled = config.Season.AutoRollover,
                 Month = config.Season.Month,

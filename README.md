@@ -24,7 +24,7 @@ Training → Overview → click the **AutoTraining** link next to the `Training 
   removes it. The cycle repeats over the scanned weeks.
 - **Apply** — writes the cycle to the upcoming editable weeks of the selected team, reads each week
   back and reports `N sent · N verified · N failures`.
-- **ANNUAL REFILL** — day of the year (default June 1) plus `auto` on/off. When the date passes and
+- **ANNUAL REFILL** — day of the year (default July 1) plus `auto` on/off. When the date passes and
   nothing else is running, all three teams are refilled.
 
 Locked weeks (`Full Week of Rest`) are skipped and do not consume the week budget. A week is only

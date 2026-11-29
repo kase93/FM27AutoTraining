@@ -21,7 +21,7 @@ namespace Fm27AutoTraining.Fm
         private static string _path = "";
         private static bool _loaded;
 
-        public static string DateText { get; set; } = "06-01";
+        public static string DateText { get; set; } = "07-01";
         public static bool Auto { get; set; } = true;
 
         public static void Configure(ManualLogSource log, string path)
@@ -137,7 +137,7 @@ namespace Fm27AutoTraining.Fm
 
         public static bool TryParseDate(string text, out int month, out int day)
         {
-            month = 6;
+            month = 7;
             day = 1;
             if (string.IsNullOrWhiteSpace(text)) return false;
 

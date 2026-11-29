@@ -5,7 +5,7 @@ using BepInEx.Logging;
 namespace Fm27AutoTraining.Fm
 {
     /// <summary>
-    /// Once per season, when the game date crosses the configured day (June 1 by default),
+    /// Once per season, when the game date crosses the configured day (July 1 by default),
     /// it fills the next year with each team's schedule rotation.
     ///
     /// State in <c>%TEMP%\fm27settraining\rollover.txt</c>: year already applied, so it is not repeated.
@@ -15,6 +15,8 @@ namespace Fm27AutoTraining.Fm
         private readonly ManualLogSource _log;
         private readonly Func<DateTime?> _gameDate;
         private readonly Func<bool, bool> _run;
+        private readonly Func<bool> _isRunning;
+        private readonly Func<string> _outcome;
         private readonly string _statePath;
 
         private DateTime _nextCheck = DateTime.MinValue;
@@ -22,16 +24,26 @@ namespace Fm27AutoTraining.Fm
         private DateTime _lastDate = DateTime.MinValue;
         private DateTime _stableAt = DateTime.MinValue;
 
-        public SeasonWatcher(ManualLogSource log, Func<DateTime?> gameDate, Func<bool, bool> run, string statePath)
+        /// <summary>Year of the refill in flight: the state is written only when it ends as "completed".</summary>
+        private int _pendingYear;
+
+        /// <summary>One re-fire per session after a run that did not complete (closed, stopped, timed out).</summary>
+        private int _retriesLeft = 1;
+        private bool _gaveUp;
+
+        public SeasonWatcher(ManualLogSource log, Func<DateTime?> gameDate, Func<bool, bool> run,
+                             string statePath, Func<bool> isRunning, Func<string> outcome)
         {
             _log = log;
             _gameDate = gameDate;
             _run = run;
             _statePath = statePath;
+            _isRunning = isRunning;
+            _outcome = outcome;
         }
 
         public bool Enabled { get; set; }
-        public int Month { get; set; } = 6;
+        public int Month { get; set; } = 7;
         public int Day { get; set; } = 1;
         public int Weeks { get; set; } = 52;
 
@@ -44,6 +56,38 @@ namespace Fm27AutoTraining.Fm
             if (!Enabled) return;
             if (DateTime.UtcNow < _nextCheck) return;
             _nextCheck = DateTime.UtcNow.AddSeconds(1);
+
+            // The year used to be marked as soon as the run started, so a refill cut short (game closed,
+            // stopped, a team skipped) blocked the season for good. Now it is marked only on completion.
+            if (_pendingYear != 0)
+            {
+                if (_isRunning()) return;
+
+                var year = _pendingYear;
+                _pendingYear = 0;
+                // ponytail: any run that ends while the refill is pending counts, including a manual F9
+                // started during the wait: it fills the same three teams, so the year is safe to mark.
+                if (_outcome() == "completed")
+                {
+                    WriteAppliedYear(year);
+                    _log.LogInfo($"[Season] season {year} refilled: state saved");
+                    return;
+                }
+
+                if (_retriesLeft-- > 0)
+                {
+                    _log.LogWarning($"[Season] the refill of season {year} ended as \"{_outcome()}\": " +
+                                    "year not marked, retrying");
+                    return;
+                }
+
+                _gaveUp = true;
+                _log.LogWarning($"[Season] the refill of season {year} failed again (\"{_outcome()}\"): " +
+                                "year not marked; run `season` by hand once the game is ready");
+                return;
+            }
+
+            if (_gaveUp) return;
 
             var date = _gameDate();
             if (date == null) return;
@@ -66,6 +110,9 @@ namespace Fm27AutoTraining.Fm
                 if (already >= date.Value.Year)
                 {
                     WriteAppliedYear(0);
+                    _pendingYear = 0;
+                    _gaveUp = false;
+                    _retriesLeft = 1;
                     _loggedWaiting = false;
                     _log.LogInfo($"[Season] date {date.Value:yyyy-MM-dd} is before the trigger " +
                                  $"and season {already} was already applied: state reset, the refill will fire again");
@@ -99,14 +146,15 @@ namespace Fm27AutoTraining.Fm
                          $"{date.Value.Year} for the three teams");
 
             // The year is only marked as applied once the run actually started: if the runner is busy
-            // the refill would be skipped and the season never filled.
+            // the refill would be skipped and the season never filled. It is written when the run ends.
             if (!_run(true))
             {
                 _log.LogWarning("[Season] the runner is busy, the refill will be retried");
                 return;
             }
 
-            WriteAppliedYear(date.Value.Year);
+            _pendingYear = date.Value.Year;
+            _retriesLeft = 1;
         }
 
         /// <summary>Fires the season fill-up right now (`season` command).</summary>

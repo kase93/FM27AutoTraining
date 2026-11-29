@@ -50,7 +50,7 @@ namespace Fm27AutoTraining
     public sealed class SeasonConfig
     {
         public bool AutoRollover { get; set; } = true;
-        public int Month { get; set; } = 6;
+        public int Month { get; set; } = 7;
         public int Day { get; set; } = 1;
         public int Weeks { get; set; } = 52;
     }
@@ -123,9 +123,9 @@ namespace Fm27AutoTraining
             var autoRollover = file.Bind(
                 "Season", "AutoRollover", true,
                 "Refills the next season once a year, when the game date passes " +
-                "Season/Month-Season/Day (June 1 by default).");
+                "Season/Month-Season/Day (July 1 by default).");
 
-            var rolloverMonth = file.Bind("Season", "Month", 6, "Month when the season is refilled.");
+            var rolloverMonth = file.Bind("Season", "Month", 7, "Month when the season is refilled.");
             var rolloverDay = file.Bind("Season", "Day", 1, "Day of the month when the season is refilled.");
             var seasonWeeks = file.Bind("Season", "Weeks", 52, "Weeks to fill on each season refill.");
 
